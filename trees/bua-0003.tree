@@ -1,0 +1,15 @@
+\title{Abstract syntax trees}
+\date{2023-11-03}
+\author{brendanseamasmurphy}
+\taxon{definition}
+
+\import{base-macros}
+
+\def\Ap{#{\operatorname{Ap}}}
+
+\p{Define a functor #{\Ap : \cat{Ops_u} \times \cat{Set} \to \cat{Set}} by ##{\Ap((\mathcal{O}, \alpha), X) = \bigcup_{n \in \N} \alpha^{-1}(n) \times X^n.} Intuitively, #{\Ap(\mathcal{F}, X)} is the set of \em{formal} applications of an operator in the family #{\mathcal{F}} to a number of inputs in #{X} equal to its arity. Since the sets #{\alpha^{-1}(n)} for varying #{n} are pairwise disjoint, the union in the definition of #{\Ap} is disjoint, and so #{\Ap} is a coproduct of simper functors #{X \mapsto \alpha^{-1}(n) \times X^n}. We could also think of #{\Ap} as first applying the functor #{\cat{Set} \to \cat{Set}^\N} which takes a set to its sequence of powers and then applying the \em{weighted colimit} functor #{\cat{Set}/\N \times \cat{Set}^\N \to \cat{Set}}. We can then recursively define a sequence of functors #{\{ \mathcal{T}_d : \cat{Ops_u} \times \cat{Set} \to \cat{Set}\}_{n=0}^\infty} by ##{\begin{align*} \mathcal{T}_0(\mathcal{F}, X) &= X \\ \mathcal{T}_{d+1}(\mathcal{F}, X) &= \mathcal{T}_d(\mathcal{F}, X) \amalg \Ap(\mathcal{T}_d(\mathcal{F}, X)). \end{align*}} \stub{Decide how to do this} }
+
+\p{Let #{\mathcal{F} = (K, \mathcal{O}, \sigma, \tau)} be a [family of operations](bua-0002). Given an object #{\mathcal{X} = (X, p : X \to K)} of #{\cat{Set}/K} we define ##{\Ap(\mathcal{F}, \mathcal{X}) = \{(m, \vec{x}) \mid m \in \mathcal{O}, \vec{x} \in X^*, \sigma(m) = p^*(\vec{x}) \}}
+%We recursively define a set of \em{terms} of the family #{\mathcal{F}}. Some care must be taken due to the multi-sorted nature of our theories. 
+%TODO: Define this. We could think of a multi-sorted family of operations as having an "underlying" single-sorted family? Also, while we're not there yet, it's interesting to note that we can encode any multi-sorted algebraic theory as a multi-sorted algebraic theory where all operations have arity one, by adding a sort for finite products. I guess this is the "finite product logic" thing?
+}

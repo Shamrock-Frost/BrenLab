@@ -1,0 +1,10 @@
+\title{Kleene star}
+\date{2023-11-3}
+\author{brendanseamasmurphy}
+\taxon{definition}
+
+\import{base-macros}
+
+\p{For a set #{S} we define #{S^*} to be the set of finite sequences of elements of #{S}. We write these sequences via concatenation, e.g. if #{S = \{a, b, c\}} then #{ab, bac, bbaaa \in S^*}. In this notation there is no distinction between an element of #{S} and the length #{1} sequence formed by that element, and we treat #{S} as a subset of #{S^*}. The empty sequence is denoted by the special symbol #{\varepsilon} and there is a binary concatenation operation #{@} on #{S^*}. This operation is uniquely determined by the fact that that it is associative, has unit #{\varepsilon}, and satisfies #{a @ b = ab} for any #{a, b \in S}.}
+
+\p{For an element #{w \in S^*} we define #{|w| \in \N} to be the length of #{w}. For a function #{f : S \to T} we define #{f^* : S^* \to T^*} by #{f^*(s_1s_2\cdots s_n) = f(s_1)f(s_2)\cdots f(s_n).}}

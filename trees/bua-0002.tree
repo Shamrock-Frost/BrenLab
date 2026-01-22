@@ -1,0 +1,12 @@
+\title{Families of operations}
+\date{2023-11-3}
+\author{brendanseamasmurphy}
+\taxon{definition}
+
+\import{base-macros}
+
+\p{A uniform family of operations is a set \O equipped with a function #{\alpha : \O \to \N}. We call the elements of \O "operations" and for an operation #{m} we say #{\alpha(m)} is the "arity" of #{m}. The category \cat{Ops_u} of uniform families of operations is #{\cat{Set}/\N}.}
+
+\p{A many-sorted family of operations is a set #{K}, a set \O, and functions #{\sigma \colon \O \to K^*, \tau \colon \O \to K}. We call the elements of #{K} "sorts", the elements of #{\O} "operations", and the value #{\sigma(m)} the "signature" of #{m} (for #{m} an operation). The arity of an operation #{m} is defined to be #{\alpha(m) = |\sigma(m)|}. We call operations of arity zero \em{constants} and refer to #{\tau(c)} as the sort of #{c} when  #{c \in \O} is a constant. The category \cat{Ops_m} of many-sorted families of operations has Hom-sets defined by ##{\HomC{\cat{Ops_m}}{(\mathcal{O}, K, \sigma, \tau)}{(\mathcal{O}', K', \sigma', \tau')} = \{ (f, g) \mid f : \mathcal{O} \to \mathcal{O}', g : K \to K' \text{ such that } \comp{\sigma'}{f} = \comp{g^*}{\sigma} \text{ and } \comp{\tau'}{f} = \comp{g}{\tau} \}.}}
+
+\p{In the case #{K = \varnothing} the target #{K} of #{\tau} is empty and so \O must also be empty and #{\sigma, \tau} must both be the empty function. If #{K = \{s\}} is a singleton then #{\tau} is constant and #{\sigma} is determined by #{\alpha}, i.e. #{\sigma(m) = s^{\alpha(s)}}. In this case we say #{(S, \mathcal{O}, \sigma)} is a \em{single-sorted} family of operations, and we sometimes consider a single-sorted family of operations as just the data #{(\mathcal{O}, \alpha)}. This is justified by the fact that the assignment #{(\mathcal{O}, A, \sigma, \tau) \mapsto (\mathcal{O}, \alpha)} defines a functor #{\cat{Ops_m} \to \cat{Ops_u}} and this functor has a fully faithful right adjoint with essential image the single-sorted family of operations. For a many-sorted family of operations #{\mathcal{F}} we write #{|\mathcal{F}|} to indicate application of this functor.}
