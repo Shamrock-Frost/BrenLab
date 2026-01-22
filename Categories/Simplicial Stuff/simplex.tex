@@ -1,0 +1,158 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.0in, headsep=0pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage{amsmath}
+\usepackage[thmmarks, amsmath, thref, amsthm]{ntheorem}
+\usepackage{amsfonts}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usepackage{../quiver}
+\usetikzlibrary{calc, decorations.pathreplacing}
+\usepackage{tikz-cd}
+\usepackage{amssymb}
+\usepackage[usestackEOL]{stackengine} % for \isomarrow command
+\usepackage{adjustbox} %to scale TikZ images
+\usepackage{hyperref}
+\usepackage{framed}
+\usepackage{stix}
+\usepackage{mathpartir}
+\usepackage{xr}
+
+\definecolor{cornflowerblue}{rgb}{0.39, 0.58, 0.93}
+\definecolor{bittersweet}{rgb}{1.0, 0.44, 0.37}
+\definecolor{celadon}{rgb}{0.67, 0.88, 0.69}
+
+\tikzcdset{
+  diagrams={>={Straight Barb[scale=0.5]}}
+}
+\tikzset{
+  altstackar/.style={decorate, decoration={show path construction,
+    lineto code={
+      \path (\tikzinputsegmentfirst); \pgfgetlastxy{\xstart}{\ystart}
+      \path (\tikzinputsegmentlast); \pgfgetlastxy{\xend}{\yend}
+      \path ($(0,0)!1.5pt!(\ystart-\yend,\xend-\xstart)$); \pgfgetlastxy{\xperp}{\yperp}
+      \foreach \n[evaluate=\n as \k using .5*#1-\n+.5] in {1,...,#1}{
+        \ifodd\n{\draw[->, shorten <=2pt, shift={($\k*(\xperp,\yperp+1.5)$)}](\xstart,\ystart)--(\xend,\yend);}
+        \else{\draw[<-, shorten >=2pt, shift={($\k*(\xperp,\yperp+1.5)$)}](\xstart,\ystart)--(\xend,\yend);}\fi
+      }
+    }
+  }}, altstackar/.default={1}
+}
+
+% more xrightarrow variants
+\makeatletter
+\newcommand*{\relrelbarsep}{.386ex}
+\newcommand*{\relrelbar}{%
+  \mathrel{%
+    \mathpalette\@relrelbar\relrelbarsep
+  }%
+}
+\newcommand*{\@relrelbar}[2]{%
+  \raise#2\hbox to 0pt{$\m@th#1\relbar$\hss}%
+  \lower#2\hbox{$\m@th#1\relbar$}%
+}
+\providecommand*{\rightrightarrowsfill@}{%
+  \arrowfill@\relrelbar\relrelbar\rightrightarrows
+}
+\providecommand*{\leftleftarrowsfill@}{%
+  \arrowfill@\leftleftarrows\relrelbar\relrelbar
+}
+\providecommand*{\xrightrightarrows}[2][]{%
+  \ext@arrow 0359\rightrightarrowsfill@{#1}{#2}%
+}
+\providecommand*{\xleftleftarrows}[2][]{%
+  \ext@arrow 3095\leftleftarrowsfill@{#1}{#2}%
+}
+\makeatother
+
+\newcommand{\isomarrow}{\mathrel{\setstackgap{S}{-0.5pt}\ensurestackMath{\Shortstack{\scriptstyle\sim\\ \longrightarrow}}}} %creates a "\to" arrow with isomorphism symbol on top. 
+\newcommand{\bedefine}{\stackrel{\scalebox{0.5}{\ensuremath{\mathsf{\,def}}}}{=}}
+
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Obj}{Obj}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Rep}{Rep}
+\DeclareMathOperator{\id}{id}
+\DeclareMathOperator{\Id}{Id}
+\DeclareMathOperator{\Ch}{Ch}
+\DeclareMathOperator{\cone}{cone}
+\DeclareMathOperator{\cocones}{cocones}
+\DeclareMathOperator{\length}{length}
+\DeclareMathOperator*{\colim}{colim}
+\DeclareMathOperator{\Psh}{Psh}
+\DeclareMathOperator{\Fun}{Fun}
+\DeclareMathOperator{\op}{op}
+\DeclareMathOperator{\el}{el}
+\DeclareMathOperator{\Sing}{Sing}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\Comp}{Comp}
+\DeclareMathOperator{\Int}{Int}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+
+\newcommand{\cat}[1]{\mathsf{#1}}
+
+\let\oldcirc\circ
+\renewcommand{\circ}{\mathop{\oldcirc}\nolimits}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition} %Added so that examples are not italicized; that style is usually reserved for definitions/theorems.
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{aside}[theorem]{Aside}
+\newtheorem{example}[theorem]{Example}
+
+\renewcommand{\phi}{\varphi}
+\renewcommand{\epsilon}{\varepsilon}
+\renewcommand{\hat}{\widehat}
+\renewcommand{\tilde}{\widetilde}
+\newcommand{\m}{\mathfrak{m}}
+\newcommand{\sset}{s\cat{Set}}
+\newcommand{\adj}[4]{#1\negmedspace: #2\rightleftarrows #3:\negmedspace #4}
+
+\title{\vspace{-1cm} % way too much vertical header space
+Simplicial Sets}
+\author{Brendan Murphy}
+
+\begin{document}
+
+\maketitle
+
+\section{The simplex category}
+Here are a couple of fundamental categories we'll be working with.
+\begin{definition}
+  Let $\cat{Fin}$ be the (countable) category whose objects are the finite cardinal numbers $\mathbf{n} = \{0,1,\ldots,n-1\}$ and whose morphisms are just set-functions.
+  Let $\Delta$ be the wide subcategory of $\cat{Fin}$ on just the order-preserving maps, giving each $\mathbf{n}$ its canonical order.
+  The category $\Delta$ is called the augmented simplex category, while its full subcategory $\Delta_{-}$ on the positive ordinals is called the simplex category.
+\end{definition}
+
+There are a couple important functors between these categories. 
+Of course there's a (faithful, non-full) inclusion $\Delta \to \cat{Fin}$, but we also have full subcategory inclusions of $\Delta$ into the category of all small posets and $\cat{Fin}$ in all small sets; the essential image of the former functor is the class of all finite totally ordered sets and the essential image of the latter is all finite small sets.
+Both $\cat{Fin}$ and $\Delta$ are \textit{skeletal}, meaning they have no distinct isomorphic objects.
+And $\Delta$ has an even stronger property: any isomorphism is an identity.
+
+\begin{lemma}
+  The category $\cat{Fin}$ is an elementary topos.
+\end{lemma}
+\begin{proof}
+  Since $\kappa = \aleph_0$ is a strong limit cardinal, the category $\cat{Set}_\kappa$ of sets that are hereditarily $< \kappa$ is an elementary topos.
+  Because $\cat{Fin}$ is a full subcategory of $\cat{Set}_\kappa$ which contains a representative of each isomorphism class of $\cat{Set}_\kappa$ the inclusion $\cat{Fin} \hookrightarrow \cat{Set}_\kappa$ is an equivalence, and hence $\cat{Fin}$ is an elementary topos as well.
+\end{proof}
+
+\begin{lemma}
+  The wide subcategory inclusion $\Delta \to \cat{Fin}$ is monadic.
+  Furthermore, the monad on $\cat{Fin}$ induced by this adjunction is the monad defining the theory of 
+\end{lemma}
+\begin{proof}
+  
+\end{proof}
+
+\end{document}

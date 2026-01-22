@@ -1,0 +1,271 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.0in, headsep=0pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage{amsmath}
+\usepackage[thmmarks, amsmath, thref, amsthm]{ntheorem}
+\usepackage{amsfonts}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usepackage{../quiver}
+\usetikzlibrary{calc, decorations.pathreplacing}
+\usepackage{tikz-cd}
+\usepackage{amssymb}
+\usepackage[usestackEOL]{stackengine} % for \isomarrow command
+\usepackage{adjustbox} %to scale TikZ images
+\usepackage{hyperref}
+\usepackage{framed}
+\usepackage{stix}
+\usepackage{mathpartir}
+\usepackage{xr}
+\usepackage{enumitem}[shortlabels]
+
+\definecolor{cornflowerblue}{rgb}{0.39, 0.58, 0.93}
+\definecolor{bittersweet}{rgb}{1.0, 0.44, 0.37}
+\definecolor{celadon}{rgb}{0.67, 0.88, 0.69}
+
+\tikzcdset{
+  diagrams={>={Straight Barb[scale=0.5]}}
+}
+\tikzset{
+  altstackar/.style={decorate, decoration={show path construction,
+    lineto code={
+      \path (\tikzinputsegmentfirst); \pgfgetlastxy{\xstart}{\ystart}
+      \path (\tikzinputsegmentlast); \pgfgetlastxy{\xend}{\yend}
+      \path ($(0,0)!1.5pt!(\ystart-\yend,\xend-\xstart)$); \pgfgetlastxy{\xperp}{\yperp}
+      \foreach \n[evaluate=\n as \k using .5*#1-\n+.5] in {1,...,#1}{
+        \ifodd\n{\draw[->, shorten <=2pt, shift={($\k*(\xperp,\yperp+1.5)$)}](\xstart,\ystart)--(\xend,\yend);}
+        \else{\draw[<-, shorten >=2pt, shift={($\k*(\xperp,\yperp+1.5)$)}](\xstart,\ystart)--(\xend,\yend);}\fi
+      }
+    }
+  }}, altstackar/.default={1}
+}
+
+% more xrightarrow variants
+\makeatletter
+\newcommand*{\relrelbarsep}{.386ex}
+\newcommand*{\relrelbar}{%
+  \mathrel{%
+    \mathpalette\@relrelbar\relrelbarsep
+  }%
+}
+\newcommand*{\@relrelbar}[2]{%
+  \raise#2\hbox to 0pt{$\m@th#1\relbar$\hss}%
+  \lower#2\hbox{$\m@th#1\relbar$}%
+}
+\providecommand*{\rightrightarrowsfill@}{%
+  \arrowfill@\relrelbar\relrelbar\rightrightarrows
+}
+\providecommand*{\leftleftarrowsfill@}{%
+  \arrowfill@\leftleftarrows\relrelbar\relrelbar
+}
+\providecommand*{\xrightrightarrows}[2][]{%
+  \ext@arrow 0359\rightrightarrowsfill@{#1}{#2}%
+}
+\providecommand*{\xleftleftarrows}[2][]{%
+  \ext@arrow 3095\leftleftarrowsfill@{#1}{#2}%
+}
+\makeatother
+
+\newcommand{\isomarrow}{\mathrel{\setstackgap{S}{-0.5pt}\ensurestackMath{\Shortstack{\scriptstyle\sim\\ \longrightarrow}}}} %creates a "\to" arrow with isomorphism symbol on top. 
+\newcommand{\bedefine}{\stackrel{\scalebox{0.5}{\ensuremath{\mathsf{\,def}}}}{=}}
+
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Obj}{Obj}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Rep}{Rep}
+\DeclareMathOperator{\id}{id}
+\DeclareMathOperator{\Id}{Id}
+\DeclareMathOperator{\Ch}{Ch}
+\DeclareMathOperator{\cone}{cone}
+\DeclareMathOperator{\cocones}{cocones}
+\DeclareMathOperator{\length}{length}
+\DeclareMathOperator*{\colim}{colim}
+\DeclareMathOperator{\Psh}{Psh}
+\DeclareMathOperator{\Fun}{Fun}
+\DeclareMathOperator{\op}{op}
+\DeclareMathOperator{\el}{el}
+\DeclareMathOperator{\Sing}{Sing}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\Comp}{Comp}
+\DeclareMathOperator{\Int}{Int}
+\DeclareMathOperator{\cof}{cf}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+
+\newcommand{\cat}[1]{\mathsf{#1}}
+
+\newcommand{\comp}{\mathbin{\circ}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition} %Added so that examples are not italicized; that style is usually reserved for definitions/theorems.
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{aside}[theorem]{Aside}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{construction}[theorem]{Construction}
+
+\renewcommand{\phi}{\varphi}
+\renewcommand{\epsilon}{\varepsilon}
+\renewcommand{\hat}{\widehat}
+\renewcommand{\tilde}{\widetilde}
+\newcommand{\m}{\mathfrak{m}}
+\newcommand{\sset}{s\cat{Set}}
+\newcommand{\adj}[4]{#1\negmedspace: #2\rightleftarrows #3:\negmedspace #4}
+
+\title{\vspace{-1cm} % way too much vertical header space
+Foundations of Category Theory}
+\author{Brendan Murphy}
+
+\begin{document}
+
+\maketitle
+
+This document is partially an exercise in working out how much category theory you can really do within NBG set theory.
+That is, we do \textit{not} assume the existence of grothendieck universes, but we do work in a set theory that can talk about classes (and hence large categories).
+
+\section{Preliminaries}
+
+\begin{definition}
+  The data of a category $\cat{C}$ is pair of two classes $C_0$, $C_1$, class functions $s,t : C_1 \to C_0$, a section $\id : C_0 \to C_1$ of both $s$ and $t$, and a partial operator $\circ : C_1 \times C_1 \rightharpoonup C_1$ with domain $\{ (f, g) \in C_1 \times C_1 : s(f) = t(g) \}$.
+  The axioms of a category are:
+  \begin{enumerate}[label=(\roman*)]
+    \item For any $f \in C_1$, if $x = s(f)$ and $y = t(f)$ then $\id(y) \comp f = f = f \comp \id(x)$.
+    \item For any $f, g, h \in C_1$ such that $s(f) = t(g)$ and $s(g) = t(h)$, $f\comp (g \comp h) = (f \comp g) \comp h$.
+  \end{enumerate}
+\end{definition}
+
+We usually write $\id_x$ instead of $\id(x)$.
+If $x,y \in C_0$ we define $\Hom_{\cat{C}}(x, y) = s^{-1}(x) \cap t^{-1}(y)$, so $\id_x \in \Hom_{\cat{C}}(x, x)$.
+For $f \in C_1$ we refer to $s(f)$ as the ``source'' of $f$ and $t(f)$ as the ``target'' of $f$.
+A category $\cat{C}$ is said to be small if $C_1$ is a set (which implies $C_0$ is a set) and to be locally small if $\Hom_{\cat{C}}(x, y)$ is a set for all $x, y \in C_0$.
+For a general category $\cat{C}$ we refer to $\Hom_{\cat{C}}(x, y)$ as a $\Hom$-class of $\cat{C}$, and if $\cat{C}$ is locally small we call it a $\Hom$-\textit{set}.
+
+\begin{definition}
+  Let $\cat{C}, \cat{D}$ be categories.
+  The data of a functor $\cat{C} \to \cat{D}$ is a pair of class functions $F_0 : \cat{C}_0 \to \cat{D}_0$ and $F_1 : \cat{C}_1 \to \cat{D}_1$.
+  The axioms of a functor are:
+  \begin{enumerate}[label=(\roman*)]
+    \item For any $x \in C_0$, $F_1(\id_x) = \id_{F_0(x)}$.
+    \item For any $f \in C_1$, $s(F_1(f)) = F_0(s(f))$ and $t(F_1(f)) = F_0(t(f))$.
+    \item For any $f, g \in C_1$ if $s(f) = t(g)$ then $F_1(f \comp g) = F_1(f) \comp F_1(g)$.
+  \end{enumerate}
+\end{definition}
+
+If $\cat{C}$ is small then the functions $F_0 : C_0 \to D_0$, $F_1 : C_1 \to D_1$ are actually sets, since their domains are sets.
+There is then a class of all functors $\cat{C} \to \cat{D}$ (even if $\cat{D}$ is large).
+We may define locally small categories in terms of their $\Hom$-sets, and define functors out of them by their action on $\Hom$-sets.
+\begin{proposition}\label{category_via_hom_family}
+  Let $C$ be a class.
+  Say $\{H(x, y)\}_{x, y \in \cat{C}}$ is a family of sets\footnote{Local smallness enters the picture because we can't talk about families of classes in NBG.}, $\{e_x \in H(x, x)\}_{x \in C}$ is a family of elements, and $\{ p_{x,y,z} : H(y, z) \times H(x, y) \to H(x, z) \}_{x, y, z \in C}$ is a family of operations (set-functions).
+  If
+  \begin{enumerate}[label=(\roman*)]
+    \item For any $x, y \in C$ and $f \in H(x, y)$ we have $p_{x, x, y}(f, e_x) = f = p_{x, y, y}(e_y, f)$.
+    \item For any $x, y, z, w \in C$ and $f \in H(z, w)$, $g \in H(y, z)$, $h \in H(x, y)$ we have
+          $$p_{x, z, w}(f, p_{x, y, z}(g, h)) = p_{x, y, w}(p_{y, z, w}(f, g), h).$$
+  \end{enumerate}
+  Then we may define a category $\overline{\cat{C}}$ by $\overline{\cat{C}}_0 = C$, $C_1 = \{ (x, y, f) \mid x, y \in C \text{ and } f \in H(x, y) \}$, $s(x, y, f) = x$, $t(x, y, f) = y$, $\id(x) = (x, x, e_x)$, and $(y, z, f) \comp (x, y, g) = (x, z, p_{x,y,z}(f,g))$.
+\end{proposition}
+\begin{proof}
+  There's really no content to this, we're just repackaging data.
+\end{proof}
+
+\begin{proposition}
+  Let $\cat{C}, \cat{D}$ be categories with $\cat{C}$ locally small.
+  Say we have a class-function $F : C_0 \to D_0$ and family of class-functions $\{ F_{x, y} : \Hom_{\cat{C}}(x, y) \to \Hom_{\cat{D}}(F_0(x), F_0(y)) \}_{x, y \in C_0}$ such that
+  \begin{enumerate}[label=(\roman*)]
+    \item For any $x \in C_0$, $F_{x, x}(\id_x) = \id_{F_0(x)}$.
+    \item For any $x, y, z \in C_0$ and $f \in \Hom_{\cat{C}}(y, z)$, $g \in \Hom_{\cat{C}}(x, y)$ we have $F_{x, z}(f \comp g) = F_{y, z}(f) \comp F_{x, y}(g)$.
+  \end{enumerate}
+  Then we may define a functor $\overline{F} : \cat{C} \to \cat{D}$ by $\overline{F}_0 = F$ and $\overline{F}_1(f) = F_{s(f), t(f)}(f)$.
+\end{proposition}
+\begin{proof}
+  Same as before
+\end{proof}
+
+\begin{definition}
+  Let $\cat{C}, \cat{D}$ be categories and $F, G : \cat{C} \to \cat{D}$ functors between them.
+  The data of a natural transformation $\alpha : F \to G$ is a class function $C_0 \to D_1$ (also denoted $\alpha$).
+  The axioms of a natural transformation are:
+  \begin{enumerate}[label=(\roman*)]
+    \item For any $x \in C_0$, $\alpha(x) \in \Hom_{\cat{D}}(F_0(x), G_0(x))$.
+    \item For any $f \in C_1$, if $x = s(f)$ and $y = t(f)$ then $\alpha(y) \comp F_1(f) = G_1(f) \comp \alpha(x)$.
+  \end{enumerate}
+\end{definition}
+
+In analogy with representation theory we could think of $\alpha$ as an ``intertwiner'' betwen $F$ and $G$.
+As functors are morphisms between categories, natural transformations are morphisms between categories.
+And similarly to functors, if $\cat{C}$ is a small category and $F, G$ are functors on $\cat{C}$ then indivudal natural transformations $F \to G$ are sets, hence they can be collected into a class of all natural transformations $F \to G$.
+
+Note that (without any smallness assumptions) if we have functors $F : \cat{D} \to \cat{E}$ and $G : \cat{C} \to \cat{D}$ then we can define a composite $F \comp G : \cat{C} \to \cat{E}$ by $(F \comp G)_0 = F_0 \comp G_0$ and $(F \comp G)_1 = F_1 \comp G_1$.
+Veracity of the functor axioms for $F \comp G$ is immediate from the functor axioms for $F, G$.
+Similarly if we have natural transformations $\alpha : G \to H$ and $\beta : F \to G$ we can define their composite $\beta \comp \alpha$ by simply composing the underlying class functions.
+Both of these operations have two-sided identities, with the identity functor of a category $\cat{C}$ the pair of the identity function $C_0 \to C_0$ and the identity function $C_1 \to C_1$ and the identity natural transformation of a functor $F$ being the class function $\{ (x, \id_{F_0(x)}) \mid x \in C_0 \}$.
+
+\begin{definition}
+  Let $\cat{C}, \cat{D}$ be categories with $\cat{C}$ small.
+  Then $\Fun(\cat{C}, \cat{D})$ is the category
+  \begin{align*}
+    \Fun(\cat{C}, \cat{D})_0 & = \{ (F_0, F_1) \mid (F_0, F_1) \text{ are the data of a functor } \cat{C} \to \cat{D} \}                                                   \\
+    \Fun(\cat{C}, \cat{D})_1 & = \{ (F, G, \alpha) \mid F, G \text{ are functors } \cat{C} \to \cat{D} \text{ and } \alpha \text{ is a natural transformation } F \to G \}
+  \end{align*}
+  with identities and composition as above.
+\end{definition}
+
+Note $\Fun(\cat{C}, \cat{D})$ will be locally small if $\cat{D}$ is.
+Up to this point we have made an effort to write everything out explicitly in terms of classes and functions, but we now allow ourselves some more convenient notation.
+For a functor $F$ we write $F$ to mean both $F_0$ and $F_1$, determined from context, and for a natural transformation $\alpha$ we write $\alpha_x$ to mean $\alpha(x)$.
+
+\begin{definition}
+  Define $\cat{StrCat}$ to be the (locally small) category of small categories, i.e.\ the category obtained from Propositon-\ref{category_via_hom_family} by starting with the class of small categories, letting $H(\cat{C}, \cat{D}) = \Fun(\cat{C}, \cat{D})_0$, and having identities and composition be the identity functor and functor composition as described before.
+\end{definition}
+
+Note that $\cat{StrCat}$ has no information about the natural transformations between functors.
+Categories are inherently $1$-dimensional things, meaning $\cat{StrCat}$ cannot capture the $2$-dimensional structure of the class of small categories, the sets of functors between them, and natural transformations between functors.
+But we can put a name to the kind of structure this is.
+Before generalizing, though, we examine this $2$-dimensional structure further.
+The composition of natural transformations defined before does not capture all ways in which two natural transformations can be composed.
+There also exists a \textit{Godement product} of natural transformations.
+For this we start with parallel functors $F, G : \cat{D} \to \cat{E}$ and $H, K : \cat{C} \to \cat{D}$ and natural transformations $\alpha : F \to G, \beta : H \to K$.
+Then for any object $x$ of $\cat{C}$ the naturality square of $\alpha$ associated to $\beta_x$ gives us an equality $\alpha_{K(x)} \comp F(\beta_x) = G(\beta_x) \comp \alpha_{H(x)}$.
+We can then define a natural transformation $\alpha \ast \beta : (F \comp H) \to (G \comp K)$ by either $(\alpha \ast \beta)_x = \alpha_{K(x)} \comp F(\beta_x)$ or $(\alpha \ast \beta)_x = G(\beta_x) \comp \alpha_{H(x)}$.
+Other standard terminology is to say the $\comp$ operator is ``vertical composition'' of natural transformations and the $\ast$ operator is ``horizontal composition''.
+These two operators satisfy an interchange law $(\alpha \comp \gamma) \ast (\beta \comp \delta) = (\alpha \ast \beta) \comp (\gamma \ast \delta)$.
+
+\begin{framed}
+  Define strict $2$-categories and pseudofunctors.
+\end{framed}
+\begin{framed}
+  Define strict $2$-categories and pseudofunctors.
+\end{framed}
+
+\begin{framed}
+  Define strict $2$-categories and pseudofunctors.
+\end{framed}
+\begin{framed}
+  Define strict $2$-categories and pseudofunctors.
+\end{framed}
+
+\section{Graphs, commutative diagrams, and presentations of categories}
+Let $\kappa$ be a cardinal satisfying $\kappa > \aleph_0$.
+Denote by $\cat{StrCat}_{< \kappa}$ the $(1-)$category of small categories with fewer than $\kappa$ arrows and by $\cat{RQuiv}_{< \kappa}$ the category of reflexive quivers with fewer than $\kappa$ edges, and by $\cat{Quiv}_{< \kappa}$ the category of quivers with fewer than $\kappa$ edges and fewer than $\kappa$ edges.
+There are evident forgetful functors $\cat{StrCat}_{< \kappa} \to \cat{RQuiv}_{< \kappa}$ and $\cat{RQuiv}_{< \kappa} \to \cat{Quiv}_{< \kappa}$.
+Each of these functors has a left adjoint, and in fact both are monadic (as is their composition $\cat{StrCat}_{< \kappa} \to \cat{Quiv}_{< \kappa}$).
+Furthermore the ``edge-set'' functor $\cat{RQuiv}_{\kappa} \to \cat{Set}_{< \kappa}$ is monadic (as is the functor $\cat{Quiv}_{< \kappa} \to \cat{Set}_{< \kappa} \times \cat{Set}_{< \kappa}$ sending a quiver to the pair of its edge set and its vertex set).
+All of these statements follow from the crude monadicity theorem, although they can also be proven directly.
+
+
+
+% At the moment we content ourselves with explicitly defining the left adjoints to the forgetful functors.
+% Note that $\cat{RQuiv}_{\kappa} \simeq \Fun(\Delta_{\leq 1}^{\op}, \cat{Set}_{\leq \kappa})$ and $\cat{Quiv}_{\kappa} \simeq \Fun(\operatorname{Mono}(\Delta)_{\leq 1}^{\op}, \cat{Set}_{\leq \kappa})$
+% We've taken care to make sure these definitions make sense in 
+% \section{Logic}
+%% Define monads? Operads and lawvere theories as a special case?
+\end{document}
